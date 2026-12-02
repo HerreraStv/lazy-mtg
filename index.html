@@ -9,6 +9,7 @@
     <script src="JS/navegacion.js" defer></script>
     <script src="JS/mazos.js" defer></script>
     <script src="JS/editor.js" defer></script>
+    <script src="JS/buscador.js" defer></script>
   </head>
   <body>
     <header>
@@ -61,13 +62,18 @@
         <h2>Editor de mazo</h2>
         <p id="total-cartas-mazo"></p>
         <p id="estado-mazo" aria-live="polite"></p>
-        <ul id="cartas-del-mazo"></ul>
-        <button type="button" id="agregar-criatura-prueba">Agregar criatura de prueba</button>
-        <button type="button" id="agregar-isla-prueba">Agregar isla de prueba</button>        
+        <ul id="cartas-del-mazo"></ul>   
       </section>
 
       <section id="vista-buscador" class="vista oculta">
         <h2>Buscador de cartas</h2>
+        <form id="formulario-busqueda">
+          <label for="consulta-carta">Nombre de la carta</label>
+          <input type="search" id="consulta-carta" required aria-describedby="estado-busqueda">
+          <button type="submit" id="boton-buscar-carta">Buscar</button>
+        </form>
+        <p id="estado-busqueda" aria-live="polite"></p>
+        <ul id="resultados-busqueda"></ul>
       </section>
     </main>
 

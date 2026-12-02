@@ -39,33 +39,21 @@ function mostrarEditor() {
     estadoMazo.textContent = "Mazo completo.";
   }
 }
-// Uso una criatura y una tierra basica para probar los dos escenarios de cartas, y que se pueda ver la diferencia entre ellas en el editor.
-const criaturaDePrueba = {
-  id: "prueba-criatura",
-  nombre: "Criatura de prueba",
-  tipo: "Criatura",
-  esTierraBasica: false,
-};
-
-const islaDePrueba = {
-  id: "prueba-isla",
-  nombre: "Isla de prueba",
-  tipo: "Tierra básica",
-  esTierraBasica: true,
-};
 
 function agregarCarta(carta) {
   const perfil = localStorage.getItem(clavePerfilActivo);
   if (!mazoActivo || mazoActivo.perfil !== perfil) {
-    return;
+    return "Abrí un mazo de tu perfil para agregar cartas.";
   }
 
   // Busco el ID para sumar otra copia en la misma fila, o crear una nueva fila si no estaba
   const entrada = mazoActivo.cartas.find((item) => item.id === carta.id);
   if (entrada && !entrada.esTierraBasica && entrada.cantidad >= maximoCopias) {
-    estadoMazo.textContent = `El límite es de ${maximoCopias} copias de ${carta.nombre}.`;
-    return;
+    const mensajeError = `El límite es de ${maximoCopias} copias de ${carta.nombre}.`;
+    estadoMazo.textContent = mensajeError;
+    return mensajeError;
   }
+
   if (entrada) {
     entrada.cantidad += 1;
   } else {
@@ -80,14 +68,8 @@ function agregarCarta(carta) {
 
   guardarMazos();
   mostrarEditor();
+  return "";
 }
-
-document.getElementById("agregar-criatura-prueba").addEventListener("click", () => {
-  agregarCarta(criaturaDePrueba);
-});
-document.getElementById("agregar-isla-prueba").addEventListener("click", () => {
-  agregarCarta(islaDePrueba);
-});
 
 function quitarCarta(carta) {
   const perfil = localStorage.getItem(clavePerfilActivo);
