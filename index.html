@@ -16,6 +16,19 @@
     <main>
       <section>
         <h2>Perfiles</h2>
+
+        <form id="formulario-perfil">
+          <label for="nombre-perfil">Nombre del perfil</label>
+          <input type="text" id="nombre-perfil" name="nombre"
+            required aria-describedby="error-nombre-perfil">
+
+          <!-- Aqui JS muestra el error del nombre -->
+          <p id="error-nombre-perfil" aria-live="polite"></p>
+
+          <button type="submit">Crear perfil</button>
+        </form>
+        <label for="selector-perfil">Elegí un perfil</label>
+        <select id="selector-perfil"></select>        
       </section>
       <section>
         <h2>Mis mazos</h2>
