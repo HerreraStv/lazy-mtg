@@ -1,13 +1,31 @@
 :root {
-  --color-fondo: #ffffff;
-  --color-texto: #171717;
-  --color-control: #f2f2f2;
-  --color-borde: #666666;
+  --color-fondo: #000000;
+  --color-panel: #131815;
+  --color-texto: #ffffff;
+  --color-control: #1c3123;
+  --color-borde: #467642;
+  --color-accion: #276829;
+  --color-resalte: #8ceb70;
+  --espacio-controles: 8px;
 }
 
 body {
   background-color: var(--color-fondo);
   color: var(--color-texto);
+  font-family: Arial, sans-serif;
+}
+
+/* Cinzel se carga para los titulos. Georgia queda como respaldo. */
+h1,
+h2 {
+  font-family: "Cinzel", Georgia, serif;
+}
+
+.vista {
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  padding: 16px;
 }
 
 button,
@@ -16,8 +34,91 @@ select {
   background-color: var(--color-control);
   color: var(--color-texto);
   border: 1px solid var(--color-borde);
+  border-radius: 6px;
+}
+
+button[type="submit"] {
+  background-color: var(--color-accion);
+}
+
+button:hover {
+  background-color: var(--color-resalte);
+  color: var(--color-fondo);
+}
+
+button:focus,
+input:focus,
+select:focus {
+  outline: 2px solid var(--color-resalte);
+  outline-offset: 2px;
 }
 
 .oculta {
   display: none;
+}
+/* El menu puede bajar a otra fila cuando falta espacio. */
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-controles);
+}
+
+nav button {
+  flex: 1 1 44%;
+}
+
+/* Los campos y botones del formulario quedan uno debajo del otro. */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-controles);
+}
+
+button,
+input,
+select {
+  padding: 8px 12px;
+}
+
+/* En tablet, los botones del menu caben en una fila. */
+@media (min-width: 600px) {
+  nav button {
+    flex: 0 1 auto;
+  }
+}
+
+/* La etiqueta queda arriba y el campo comparte fila con Buscar. */
+@media (min-width: 900px) {
+  #formulario-busqueda {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  #formulario-busqueda label {
+    width: 100%;
+  }
+
+  #consulta-carta {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* En escritorio, el titulo y el menu quedan lado a lado. */
+@media (min-width: 1200px) {
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-controles);
+  }
+
+  header h1 {
+    margin: 0;
+  }
+
+  #mensaje-navegacion {
+    width: 100%;
+  }
 }

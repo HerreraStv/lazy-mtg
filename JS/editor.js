@@ -3,7 +3,9 @@ const totalCartasMazo = document.getElementById("total-cartas-mazo");
 const estadoMazo = document.getElementById("estado-mazo");
 const maximoCopias = 4;
 const minimoCartas = 60;
-function mostrarEditor() {
+function mostrarEditor(idCartaConFoco, accionConFoco) {
+  let botonConFoco = null;
+
   // Limpio la lista para que no queden cartas del mazo anterior
   listaCartasMazo.textContent = "";
   let total = 0;
@@ -12,12 +14,16 @@ function mostrarEditor() {
     const fila = document.createElement("li");
     fila.textContent = `${carta.nombre} (×${carta.cantidad})`;
     const botonRestar = crearBotonMazo("−", () => quitarCarta(carta));
-    const botonSumar = crearBotonMazo("+", () => agregarCarta(carta));
+    const botonSumar = crearBotonMazo("+", () => agregarCarta(carta, "+"));
     botonSumar.setAttribute("aria-label", `Agregar una copia de ${carta.nombre}`);
     botonRestar.setAttribute("aria-label", `Quitar una copia de ${carta.nombre}`);
 
     fila.append(" ", botonSumar, " ", botonRestar);
     listaCartasMazo.append(fila);
+
+    if (carta.id === idCartaConFoco && accionConFoco) {
+      botonConFoco = accionConFoco === "+" ? botonSumar : botonRestar;
+    }
 
     // Sumo las copias, porque una fila puede tener varias cartas
     total += carta.cantidad;
@@ -38,9 +44,16 @@ function mostrarEditor() {
   } else {
     estadoMazo.textContent = "Mazo completo.";
   }
+
+  // Devuelvo el foco al boton nuevo para poder seguir usando Enter
+  if (botonConFoco) {
+    botonConFoco.focus();
+  } else if (accionConFoco === "-") {
+    document.querySelector('[data-vista="editor"]').focus();
+  }
 }
 
-function agregarCarta(carta) {
+function agregarCarta(carta, accionConFoco) {
   const perfil = localStorage.getItem(clavePerfilActivo);
   if (!mazoActivo || mazoActivo.perfil !== perfil) {
     return "Abrí un mazo de tu perfil para agregar cartas.";
@@ -67,7 +80,7 @@ function agregarCarta(carta) {
   }
 
   guardarMazos();
-  mostrarEditor();
+  mostrarEditor(carta.id, accionConFoco);
   return "";
 }
 
@@ -90,5 +103,5 @@ function quitarCarta(carta) {
   }
 
   guardarMazos();
-  mostrarEditor();
+  mostrarEditor(carta.id, "-");
 }
