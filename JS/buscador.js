@@ -1,3 +1,4 @@
+// Busco cartas en la cache o en Scryfall y muestro los resultados.
 const formularioBusqueda = document.getElementById("formulario-busqueda");
 const campoBusqueda = document.getElementById("consulta-carta");
 const botonBuscar = document.getElementById("boton-buscar-carta");
@@ -7,20 +8,48 @@ const listaResultados = document.getElementById("resultados-busqueda");
 function mostrarResultadosBusqueda(cartas) {
   cartas.forEach((carta) => {
     const fila = document.createElement("li");
-    fila.textContent = `${carta.nombre} · ${carta.tipo}`;
+
+    if (carta.imagen) {
+      const miniatura = document.createElement("img");
+      miniatura.src = carta.imagen;
+      miniatura.alt = "";
+      fila.append(miniatura, " ");
+    }
+
     const botonAgregar = crearBotonMazo("Agregar al mazo", () => {
-    const mensajeError = agregarCarta(carta);
-    estadoBusqueda.textContent = mensajeError || `Agregaste ${carta.nombre} al mazo.`;
+      const mensajeError = agregarCarta(carta);
+      estadoBusqueda.textContent = mensajeError || `Agregaste ${carta.nombre} al mazo.`;
     });
-    fila.append(" ", botonAgregar);
+
+    // El nombre al lado de la miniatura ya identifica la carta
+    fila.append(`${carta.nombre} · ${carta.tipo}`, " ", botonAgregar);
     listaResultados.append(fila);
   });
 }
+
+function obtenerImagenCarta(carta, tamano) {
+  // Busco el tamano que pidio la vista.
+  if (carta.image_uris && carta.image_uris[tamano]) {
+    return carta.image_uris[tamano];
+  }
+
+  // Si la imagen viene por caras, uso el frente.
+  if (carta.card_faces && carta.card_faces.length > 0) {
+    const frente = carta.card_faces[0];
+    if (frente.image_uris) {
+      return frente.image_uris[tamano] || "";
+    }
+  }
+
+  return "";
+}
+
+
 async function consultarScryfall(consulta) {
   // Preparo el nombre por si tiene espacios o simbolos
-  const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(consulta)}`; //encode URIComponent() para que no rompa la URL si hay espacios o simbolos
-  const respuesta = await fetch(url, { 
-    headers: { Accept: "application/json" },// Scryfall devuelve JSON por defecto, pero lo pongo por si acaso
+  const url = `https://api.scryfall.com/cards/search?q=${encodeURIComponent(consulta)}`;
+  const respuesta = await fetch(url, {
+    headers: { Accept: "application/json" },
   });
 
   if (respuesta.status === 404) {
@@ -35,17 +64,21 @@ async function consultarScryfall(consulta) {
   // Dejo solo las primeras 12 cartas para no saturar la lista de resultados
   return datos.data.slice(0, 12).map((carta) => {
     const tipo = carta.type_line || "";
+    const tipoFrontal = tipo.split("//")[0];
+    const palabrasTipo = tipoFrontal.split("—")[0].split(" ");
+
     return {
       id: carta.oracle_id || carta.id,
       nombre: carta.name,
       tipo,
-      esTierraBasica: tipo.includes("Basic Land"),
+      imagen: obtenerImagenCarta(carta, "small"),
+      esTierraBasica: palabrasTipo.includes("Basic") && palabrasTipo.includes("Land"),
     };
   });
 }
 
 async function obtenerCartas(consulta) {
-  const clave = `lazy-mtg-busqueda-${consulta.toLowerCase()}`;
+  const clave = `lazy-mtg-busqueda-v2-${consulta.toLowerCase()}`;
   const textoGuardado = localStorage.getItem(clave);
 
   if (textoGuardado !== null) {
@@ -94,7 +127,7 @@ async function buscarCartas(evento) { // async porque necesita esperar a que con
       estadoBusqueda.textContent = "No se encontraron cartas con esa búsqueda.";
     } else {
       mostrarResultadosBusqueda(cartas);
-      estadoBusqueda.textContent = `Cartas encontradas: ${cartas.length}.`;
+      estadoBusqueda.textContent = `Cartas mostradas: ${cartas.length}.`;
     }
   } catch (error) {
     console.error(error);

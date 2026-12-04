@@ -1,3 +1,4 @@
+// Muestro las cartas del mazo, cuento sus copias y reviso las reglas.
 const listaCartasMazo = document.getElementById("cartas-del-mazo");
 const totalCartasMazo = document.getElementById("total-cartas-mazo");
 const estadoMazo = document.getElementById("estado-mazo");
@@ -12,7 +13,15 @@ function mostrarEditor(idCartaConFoco, accionConFoco) {
 
   mazoActivo.cartas.forEach((carta) => {
     const fila = document.createElement("li");
-    fila.textContent = `${carta.nombre} (×${carta.cantidad})`;
+    // La URL guardada permite mostrar la imagen al volver a abrir el mazo.
+    if (carta.imagen) {
+      const miniatura = document.createElement("img");
+      miniatura.src = carta.imagen;
+      miniatura.alt = ""; // El nombre ya aparece en esta fila.
+      fila.append(miniatura, " ");
+    }
+
+    fila.append(`${carta.nombre} (×${carta.cantidad})`);
     const botonRestar = crearBotonMazo("−", () => quitarCarta(carta));
     const botonSumar = crearBotonMazo("+", () => agregarCarta(carta, "+"));
     botonSumar.setAttribute("aria-label", `Agregar una copia de ${carta.nombre}`);
@@ -74,6 +83,8 @@ function agregarCarta(carta, accionConFoco) {
       id: carta.id,
       nombre: carta.nombre,
       tipo: carta.tipo,
+      // Guardo la direccion de la miniatura junto con los datos de la carta.
+      imagen: carta.imagen,
       esTierraBasica: carta.esTierraBasica,
       cantidad: 1,
     });
